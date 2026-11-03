@@ -32,8 +32,7 @@ public class BuildContext : FrostingContext
     public string Name { get; }
     public bool SkipJsonValidation { get; }
 
-    public BuildContext(ICakeContext context)
-        : base(context)
+    public BuildContext(ICakeContext context) : base(context)
     {
         BuildConfiguration = context.Argument("configuration", "Release");
         SkipJsonValidation = context.Argument("skipJsonValidation", false);
@@ -52,6 +51,7 @@ public sealed class ValidateJsonTask : FrostingTask<BuildContext>
         {
             return;
         }
+
         var jsonFiles = context.GetFiles($"../{BuildContext.ProjectName}/assets/**/*.json");
         foreach (var file in jsonFiles)
         {
@@ -74,18 +74,16 @@ public sealed class BuildTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
-        context.DotNetClean($"../{BuildContext.ProjectName}/{BuildContext.ProjectName}.csproj",
-            new DotNetCleanSettings
-            {
-                Configuration = context.BuildConfiguration
-            });
+        context.DotNetClean($"../{BuildContext.ProjectName}/{BuildContext.ProjectName}.csproj", new DotNetCleanSettings
+        {
+            Configuration = context.BuildConfiguration
+        });
 
 
-        context.DotNetPublish($"../{BuildContext.ProjectName}/{BuildContext.ProjectName}.csproj",
-            new DotNetPublishSettings
-            {
-                Configuration = context.BuildConfiguration
-            });
+        context.DotNetPublish($"../{BuildContext.ProjectName}/{BuildContext.ProjectName}.csproj", new DotNetPublishSettings
+        {
+            Configuration = context.BuildConfiguration
+        });
     }
 }
 

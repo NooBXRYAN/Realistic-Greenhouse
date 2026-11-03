@@ -24,5 +24,4 @@ public class Realistic_GreenhouseModSystem : ModSystem
     {
         Mod.Logger.Notification("Hello from template mod client side: " + Lang.Get("realistic greenhouse:hello"));
     }
-
 }
