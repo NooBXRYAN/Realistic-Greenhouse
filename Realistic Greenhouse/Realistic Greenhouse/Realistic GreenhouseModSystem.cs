@@ -2,17 +2,22 @@
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.Server;
+using HarmonyLib;
 
 namespace Realistic_Greenhouse;
 
 public class Realistic_GreenhouseModSystem : ModSystem
 {
-
+    private Harmony harmony;
     // Called on server and client
     // Useful for registering block/entity classes on both sides
     public override void Start(ICoreAPI api)
     {
         Mod.Logger.Notification("Hello from template mod: " + api.Side);
+        api.RegisterItemClass($"{Mod.Info.ModID}.lightwand", typeof(Items.ItemLightWand));
+
+        harmony = new Harmony(Mod.Info.ModID);
+        harmony.PatchAll();
     }
 
     public override void StartServerSide(ICoreServerAPI api)
@@ -23,5 +28,11 @@ public class Realistic_GreenhouseModSystem : ModSystem
     public override void StartClientSide(ICoreClientAPI api)
     {
         Mod.Logger.Notification("Hello from template mod client side: " + Lang.Get("realistic greenhouse:hello"));
+    }
+
+    public override void Dispose()
+    {
+        harmony?.UnpatchAll(Mod.Info.ModID);
+        base.Dispose();
     }
 }
