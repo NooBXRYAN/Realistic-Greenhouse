@@ -114,5 +114,4 @@ public sealed class PackageTask : FrostingTask<BuildContext>
 [IsDependentOn(typeof(PackageTask))]
 public class DefaultTask : FrostingTask
 {
-
 }
