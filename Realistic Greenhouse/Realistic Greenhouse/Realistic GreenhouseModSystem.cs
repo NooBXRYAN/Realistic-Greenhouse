@@ -8,7 +8,7 @@ namespace Realistic_Greenhouse;
 
 public class Realistic_GreenhouseModSystem : ModSystem
 {
-    private Harmony harmony;
+    private Harmony? harmony;
     // Called on server and client
     // Useful for registering block/entity classes on both sides
     public override void Start(ICoreAPI api)
@@ -18,6 +18,7 @@ public class Realistic_GreenhouseModSystem : ModSystem
 
         harmony = new Harmony(Mod.Info.ModID);
         harmony.PatchAll();
+        api.Logger.Notification("--Realistic GreenHouse Mod Loaded--");
     }
 
     public override void StartServerSide(ICoreServerAPI api)
