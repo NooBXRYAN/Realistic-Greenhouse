@@ -3,6 +3,13 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+/Realistic Greenhouse/Realistic Greenhouse/Properties/launchSettings.json
+
+# macOS Finder metadata
+*.DS_Store
+# JetBrains Rider cache files
+.idea/
+
 # User-specific files
 *.rsuser
 *.suo
@@ -360,4 +367,8 @@ MigrationBackup/
 .ionide/
 
 # Fody - auto-generated XML schema
-FodyWeavers.xsd
+FodyWeavers.xsd!/Realistic Greenhouse/Realistic Greenhouse/Properties/launchSettings.json
+Realistic Greenhouse/Realistic Greenhouse/Properties/launchSettings.json
+Realistic Greenhouse/Realistic Greenhouse/Properties/launchSettings.json
+Realistic Greenhouse/Realistic Greenhouse/Properties/launchSettings.json
+Realistic Greenhouse/Realistic Greenhouse/Properties/launchSettings.json
