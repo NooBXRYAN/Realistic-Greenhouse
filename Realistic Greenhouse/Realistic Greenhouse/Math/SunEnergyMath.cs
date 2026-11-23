@@ -40,12 +40,12 @@ public class SunEnergyMath
     private double Light { get; set; } = 15.7;
     
     /// <summary>
-    /// Room Temperature, i assume 25 Celsius > Convert into Kelvin
+    /// Room Temperature, I assume 25 Celsius > Convert into Kelvin
     /// </summary>
     private double RoomTemperature { get; set; } = 25 + 273.15;
     
     /// <summary>
-    /// Outside Temperature, i assume 16 Celsius > Convert into Kelvin
+    /// Outside Temperature, I assume 16 Celsius > Convert into Kelvin
     /// </summary>
     private double OutsideTemperature { get; set; } = 16 + 273.15;
 
@@ -77,6 +77,6 @@ public class SunEnergyMath
 
     public double Newton()
     {
-        return NewtonRaphson.FindRoot(Ft, Fdt, -100, 100, accuracy: 1e-5, maxIterations: 30);
+        return RobustNewtonRaphson.FindRoot(Ft, Fdt, -1000, 1000, accuracy: 1e-5, maxIterations: 30);
     }
 }
