@@ -1,14 +1,18 @@
-﻿using Vintagestory.API.Client;
+﻿using System;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 using HarmonyLib;
+using Realistic_Greenhouse.Math;
 
 namespace Realistic_Greenhouse;
 
 public class Realistic_GreenhouseModSystem : ModSystem
 {
     private Harmony? _harmony;
+    private SunEnergyMath? _mathTest;
+    
     // Called on server and client
     // Useful for registering block/entity classes on both sides
     public override void Start(ICoreAPI api)
@@ -24,6 +28,10 @@ public class Realistic_GreenhouseModSystem : ModSystem
     public override void StartServerSide(ICoreServerAPI api)
     {
         Mod.Logger.Notification("Hello from template mod server side: " + Lang.Get("realistic greenhouse:hello"));
+        
+        _mathTest = new SunEnergyMath();
+        double result = _mathTest.Newton();
+        Console.WriteLine($"Equilibrium Temperature: {result - 273.15}C");
     }
 
     public override void StartClientSide(ICoreClientAPI api)
