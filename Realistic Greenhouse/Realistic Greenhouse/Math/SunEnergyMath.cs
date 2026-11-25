@@ -1,4 +1,5 @@
 using MathNet.Numerics.RootFinding;
+using Vintagestory.GameContent;
 
 namespace Realistic_Greenhouse.Math;
 
@@ -61,22 +62,22 @@ public class SunEnergyMath
     private double YZ0_3 => 0.3 * Y * Z;
     private double XYZPointDoubleCombine => XY4_5 + XZ0_3 + YZ0_3;
     
-    private double Fdt(double roomTemperature)
+    private double Fdt(double RoomTemperature)
     {
-        return XYZPointDoubleCombine + 4 * IdkWhatIsThis * System.Math.Pow(roomTemperature, 3);
+        return XYZPointDoubleCombine + 4 * IdkWhatIsThis * System.Math.Pow(RoomTemperature, 3);
     }
 
-    private double Ft(double roomTemperature)
+    private double Ft(double RoomTemperature)
     {
         return XYZPointDoubleCombine *
-               (roomTemperature - OutsideTemperature) +
+               (RoomTemperature - OutsideTemperature) +
                IdkWhatIsThis *
-               (System.Math.Pow(roomTemperature, 4) - System.Math.Pow(OutsideTemperature, 4)) -
+               (System.Math.Pow(RoomTemperature, 4) - System.Math.Pow(OutsideTemperature, 4)) -
                SunEnergy;
     }
 
     public double Newton()
     {
-        return RobustNewtonRaphson.FindRoot(Ft, Fdt, -1000, 1000, accuracy: 1e-5, maxIterations: 30);
+        return RobustNewtonRaphson.FindRoot(Ft, Fdt, -50, 1000, accuracy: 1e-5, maxIterations: 30);
     }
 }
