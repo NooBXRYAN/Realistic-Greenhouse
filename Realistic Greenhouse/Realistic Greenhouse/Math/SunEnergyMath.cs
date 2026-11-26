@@ -1,5 +1,4 @@
 using MathNet.Numerics.RootFinding;
-using Vintagestory.GameContent;
 
 namespace Realistic_Greenhouse.Math;
 
@@ -23,32 +22,40 @@ public class SunEnergyMath
     /// <summary>
     /// Coordinate X, i assume 1
     /// </summary>
-    private double X { get; set; } = 1;
+    public int X { private get; set; } = 1;
     
     /// <summary>
     /// Coordinate Y, I assume 2
     /// </summary>
-    private double Y { get; set; } = 2;
+    public int Y { private get; set; } = 2;
     
     /// <summary>
     /// Coordinate Z, I assume 3
     /// </summary>
-    private double Z { get; set; } = 3;
+    public int Z { private get; set; } = 3;
 
     /// <summary>
     /// Light level, I assume 15.7
     /// </summary>
-    private double Light { get; set; } = 15.7;
-    
+    public double Light { private get; set; } = 15.7;
+
     /// <summary>
-    /// Room Temperature, I assume 25 Celsius > Convert into Kelvin
+    /// Room Temperature, set the temperature in Celsius, and automatically converted into Kelvin
     /// </summary>
-    private double RoomTemperature { get; set; } = 25 + 273.15;
-    
+    public double RoomTemperature
+    {
+        private get;
+        set => field = value + 273.15;
+    }
+
     /// <summary>
-    /// Outside Temperature, I assume 16 Celsius > Convert into Kelvin
+    /// Outside Temperature, set the temperature in Celsius, and automatically converted into Kelvin
     /// </summary>
-    private double OutsideTemperature { get; set; } = 16 + 273.15;
+    private double OutsideTemperature
+    {
+        get;
+        set => field = value + 273.15;
+    }
 
     private double SurfA => X * Y;
     private double SunEnergy => ((double)1000 / 32) * Light * SurfA * Shgc;
@@ -62,22 +69,14 @@ public class SunEnergyMath
     private double YZ0_3 => 0.3 * Y * Z;
     private double XYZPointDoubleCombine => XY4_5 + XZ0_3 + YZ0_3;
     
-    private double Fdt(double RoomTemperature)
-    {
-        return XYZPointDoubleCombine + 4 * IdkWhatIsThis * System.Math.Pow(RoomTemperature, 3);
-    }
+    private double Fdt(double roomTemperature) => XYZPointDoubleCombine + 4 * IdkWhatIsThis * System.Math.Pow(roomTemperature, 3);
 
-    private double Ft(double RoomTemperature)
-    {
-        return XYZPointDoubleCombine *
-               (RoomTemperature - OutsideTemperature) +
-               IdkWhatIsThis *
-               (System.Math.Pow(RoomTemperature, 4) - System.Math.Pow(OutsideTemperature, 4)) -
-               SunEnergy;
-    }
+    private double Ft(double roomTemperature) =>
+        XYZPointDoubleCombine *
+        (roomTemperature - OutsideTemperature) +
+        IdkWhatIsThis *
+        (System.Math.Pow(roomTemperature, 4) - System.Math.Pow(OutsideTemperature, 4)) -
+        SunEnergy;
 
-    public double Newton()
-    {
-        return RobustNewtonRaphson.FindRoot(Ft, Fdt, -50, 1000, accuracy: 1e-5, maxIterations: 30);
-    }
+    public double Newton() => RobustNewtonRaphson.FindRoot(Ft, Fdt, -50, 1000, accuracy: 1e-5, maxIterations: 30);
 }

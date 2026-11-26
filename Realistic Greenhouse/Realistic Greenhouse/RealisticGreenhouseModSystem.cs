@@ -5,11 +5,10 @@ using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.Server;
-using Vintagestory.Server;
 
 namespace Realistic_Greenhouse;
 
-public class Realistic_GreenhouseModSystem : ModSystem
+public partial class RealisticGreenhouseModSystem : ModSystem
 {
     private Harmony? _harmony;
     private SunEnergyMath? _mathTest;
@@ -39,23 +38,6 @@ public class Realistic_GreenhouseModSystem : ModSystem
             .WithDescription("Prints greenhouse thermal/light test info to chat")
             .RequiresPrivilege(Privilege.chat)
             .HandleWith(OnGreenhouseInfoCommand);
-
-    }
-
-    private TextCommandResult OnGreenhouseInfoCommand(TextCommandCallingArgs args)
-    {
-        if (_mathTest == null) return TextCommandResult.Error("Math test not initialized.");
-        if (args.Caller.Player is not IServerPlayer player)
-            return TextCommandResult.Error("Player required.");
-
-        double result = _mathTest.Newton();
-        string message = $"Equilibrium Temperature: {result - 273.15}C";
-        player.SendMessage(
-                GlobalConstants.GeneralChatGroup,
-                message,
-                EnumChatType.Notification
-            );
-        return TextCommandResult.Success();
     }
 
     public override void StartClientSide(ICoreClientAPI api)
