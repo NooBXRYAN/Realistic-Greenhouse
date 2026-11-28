@@ -20,11 +20,15 @@ public static class FarmlandUpdateCropDamagePatch
 
         var roomRegistry = api.ModLoader.GetModSystem<RoomRegistry>();
         Room room = roomRegistry?.GetRoomForPosition(cropPos)!;
+        //int sizex = room.Location.SizeX;
+        //int sizey = room.Location.SizeY;
+        //int sizez = room.Location.SizeZ;
 
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 
         //var modSystem = api.ModLoader.GetModSystem<RealisticGreenhouseModSystem>();
+        //RealisticGreenhouseModSystem.RoomValues = room.Location;
         //GreenhouseThermalState state = modSystem?.ThermalCache.GetOrUpdate(api, room, cropPos);
         //if (state == null)
         //    return;
@@ -38,7 +42,9 @@ public static class FarmlandUpdateCropDamagePatch
             LightLevel = sunLight,
             OutsideTemperature = conditionOutsideTemperature
         };
-
+        sunEnergyMath.X = room.Location.SizeX;
+        sunEnergyMath.Y = room.Location.SizeY;
+        sunEnergyMath.Z = room.Location.SizeZ;
         double equilibriumTemperature = sunEnergyMath.Newton();
 
         // Replace outside temperature in ClimateCondition with your thermodynamic equilibrium temp

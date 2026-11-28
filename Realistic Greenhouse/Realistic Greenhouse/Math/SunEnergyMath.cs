@@ -23,7 +23,7 @@ public class SunEnergyMath
     /// Constant WallEmission = 1.7
     /// </summary>
     private const double WallEmission = 1.7;
-    
+
     /// <summary>
     /// BlockPos for the calculate block
     /// </summary>
@@ -42,17 +42,17 @@ public class SunEnergyMath
     /// <summary>
     /// Coordinate X, of BlockPosition
     /// </summary>
-    private int X { get; set; }
+    public int X { get; set; }
 
     /// <summary>
     /// Coordinate Y, of BlockPosition
     /// </summary>
-    private int Y { get; set; }
+    public int Y { get; set; }
 
     /// <summary>
     /// Coordinate Z, of BlockPosition
     /// </summary>
-    private int Z { get; set; }
+    public int Z { get; set; }
 
     /// <summary>
     /// Light level, I assume 15.7

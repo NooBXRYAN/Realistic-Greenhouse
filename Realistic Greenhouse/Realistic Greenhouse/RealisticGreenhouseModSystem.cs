@@ -12,6 +12,7 @@ public partial class RealisticGreenhouseModSystem : ModSystem
 {
     private Harmony? _harmony;
     public static SunEnergyMath? _mathTest;
+    public static string? RoomValues;
     
     // Called on server and client
     // Useful for registering block/entity classes on both sides
