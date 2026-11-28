@@ -19,7 +19,7 @@ public partial class RealisticGreenhouseModSystem
         if (_mathTest.Root == null)
             message += "Root is null\n";
 
-        message += $"Equilibrium Temperature: {_mathTest.Root}C";
+        message += $"Equilibrium Temperature: {_mathTest.Root} C\n";
         message += $"Room values: X={_mathTest.X}, Y={_mathTest.Y}, Z={_mathTest.Z}";
         player.SendMessage(
             GlobalConstants.GeneralChatGroup,
