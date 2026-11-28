@@ -1,9 +1,14 @@
+﻿using MathNet.Numerics;
 using MathNet.Numerics.RootFinding;
+using Vintagestory.API.Common;
+using Vintagestory.API.MathTools;
 
 namespace Realistic_Greenhouse.Math;
 
 public class SunEnergyMath
 {
+    public required ICoreAPI Api { private get; set; }
+
     /// <summary>
     /// Constant SHGC = 0.8
     /// </summary>
@@ -20,45 +25,60 @@ public class SunEnergyMath
     private const double WallEmission = 1.7;
     
     /// <summary>
-    /// Coordinate X, i assume 1
+    /// BlockPos for the calculate block
     /// </summary>
-    public int X { private get; set; } = 1;
-    
+    public required BlockPos BlockPosition
+    {
+        get;
+        set
+        {
+            field = value;
+            X = value.X;
+            Y = value.Y;
+            Z = value.Z;
+        }
+    }
+
     /// <summary>
-    /// Coordinate Y, I assume 2
+    /// Coordinate X, of BlockPosition
     /// </summary>
-    public int Y { private get; set; } = 2;
-    
+    private int X { get; set; }
+
     /// <summary>
-    /// Coordinate Z, I assume 3
+    /// Coordinate Y, of BlockPosition
     /// </summary>
-    public int Z { private get; set; } = 3;
+    private int Y { get; set; }
+
+    /// <summary>
+    /// Coordinate Z, of BlockPosition
+    /// </summary>
+    private int Z { get; set; }
 
     /// <summary>
     /// Light level, I assume 15.7
     /// </summary>
-    public double Light { private get; set; } = 15.7;
+    public required int LightLevel { private get; set; }
 
     /// <summary>
     /// Room Temperature, set the temperature in Celsius, and automatically converted into Kelvin
     /// </summary>
-    public double RoomTemperature
+    //public double RoomTemperature
+    //{
+    //    private get;
+    //    set => field = value + 273.15;
+    //}
+
+    /// <summary>
+    /// Outside Temperature, set the temperature in Celsius, and automatically converted into Kelvin
+    /// </summary>
+    public double OutsideTemperature
     {
         private get;
         set => field = value + 273.15;
     }
 
-    /// <summary>
-    /// Outside Temperature, set the temperature in Celsius, and automatically converted into Kelvin
-    /// </summary>
-    private double OutsideTemperature
-    {
-        get;
-        set => field = value + 273.15;
-    }
-
     private double SurfA => X * Y;
-    private double SunEnergy => ((double)1000 / 32) * Light * SurfA * Shgc;
+    private double SunEnergy => ((double)1000 / 32) * LightLevel * SurfA * Shgc;
 
     private double WallXZ => WallEmission * X * Z * SBcon;
     private double WallYZ => WallEmission * Y * Z * SBcon;
@@ -68,6 +88,8 @@ public class SunEnergyMath
     private double XZ0_3 => 0.3 * X * Z;
     private double YZ0_3 => 0.3 * Y * Z;
     private double XYZPointDoubleCombine => XY4_5 + XZ0_3 + YZ0_3;
+
+    public double? Root { get; private set; }
     
     private double Fdt(double roomTemperature) => XYZPointDoubleCombine + 4 * IdkWhatIsThis * System.Math.Pow(roomTemperature, 3);
 
@@ -78,5 +100,23 @@ public class SunEnergyMath
         (System.Math.Pow(roomTemperature, 4) - System.Math.Pow(OutsideTemperature, 4)) -
         SunEnergy;
 
-    public double Newton() => RobustNewtonRaphson.FindRoot(Ft, Fdt, -50, 1000, accuracy: 1e-5, maxIterations: 30);
+    public double Newton()
+    {
+        Api.Logger.Debug($"FindRoot Value: LightLevel: {LightLevel}, OutsideTemperature: {OutsideTemperature}K");
+        try
+        {
+            Root = RobustNewtonRaphson.FindRoot(Ft, Fdt, 150, 500, accuracy: 1e-5, maxIterations: 150);
+        }
+        catch (NonConvergenceException ex)
+        {
+            Api.Logger.Error(ex.Message);
+        }
+
+        Api.Logger.Debug($"FindRoot Executed, Root: {Root}");
+        RealisticGreenhouseModSystem._mathTest = this;
+        if (Root != null)
+            return (double)Root - 273.15;
+
+        return OutsideTemperature - 273.15;
+    }
 }

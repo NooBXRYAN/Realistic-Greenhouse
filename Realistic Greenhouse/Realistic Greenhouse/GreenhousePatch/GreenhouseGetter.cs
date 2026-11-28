@@ -46,4 +46,3 @@ public static class GreenhouseGetter
         return uniqueRooms;
     }
 }
-

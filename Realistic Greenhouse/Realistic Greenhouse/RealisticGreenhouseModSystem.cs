@@ -11,7 +11,7 @@ namespace Realistic_Greenhouse;
 public partial class RealisticGreenhouseModSystem : ModSystem
 {
     private Harmony? _harmony;
-    private SunEnergyMath? _mathTest;
+    public static SunEnergyMath? _mathTest;
     
     // Called on server and client
     // Useful for registering block/entity classes on both sides
@@ -29,9 +29,9 @@ public partial class RealisticGreenhouseModSystem : ModSystem
     {
         Mod.Logger.Notification("Hello from template mod server side: " + Lang.Get("realistic greenhouse:hello"));
         
-        _mathTest = new SunEnergyMath();
-        double result = _mathTest.Newton();
-        Console.WriteLine($"Equilibrium Temperature: {result - 273.15}C");
+        //_mathTest = new SunEnergyMath();
+        //double result = _mathTest.Newton();
+        //Console.WriteLine($"Equilibrium Temperature: {result - 273.15}C");
 
         api.ChatCommands
             .Create("ghinfo")
