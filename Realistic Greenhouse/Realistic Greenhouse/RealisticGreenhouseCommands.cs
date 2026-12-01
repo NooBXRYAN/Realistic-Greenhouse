@@ -1,8 +1,9 @@
-﻿using System.ComponentModel.Design.Serialization;
-using Vintagestory.API.Common;
+﻿using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 using Realistic_Greenhouse.Cache;
+using Realistic_Greenhouse.Math;
+using System.Text;
 
 namespace Realistic_Greenhouse;
 
@@ -10,22 +11,23 @@ public partial class RealisticGreenhouseModSystem
 {
     private TextCommandResult OnGreenhouseInfoCommand(TextCommandCallingArgs args)
     {
+        SunEnergyMath? sunEnergyMath = CacheVariable.SunEnergyMath;
 
-        if (CacheVariable.MathTest == null)
-            return TextCommandResult.Error("Math test not initialized.");
+        if (sunEnergyMath == null)
+            return TextCommandResult.Error("No any math calculations has been initialized.");
 
         if (args.Caller.Player is not IServerPlayer player)
             return TextCommandResult.Error("Player required.");
 
-        string message = "";
-        if (CacheVariable.MathTest.Root == null)
-            message += "Root is null\n";
+        StringBuilder message = new();
+        if (sunEnergyMath.Root == null)
+            message.Append("Root is null");
 
-        message += $"Equilibrium Temperature: {CacheVariable.MathTest.Root} C\n";
-        message += $"Room values: X={CacheVariable.MathTest.X}, Y={CacheVariable.MathTest.Y}, Z={CacheVariable.MathTest.Z}";
+        message.Append($"Equilibrium Temperature from last calculation: {sunEnergyMath.Root} C");
+        message.Append($"Room values: X={sunEnergyMath.X}, Y={sunEnergyMath.Y}, Z={sunEnergyMath.Z}");
         player.SendMessage(
             GlobalConstants.GeneralChatGroup,
-            message,
+            message.ToString(),
             EnumChatType.Notification
         );
 

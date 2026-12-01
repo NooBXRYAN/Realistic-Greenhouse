@@ -1,15 +1,12 @@
 ﻿using MathNet.Numerics;
 using MathNet.Numerics.RootFinding;
 using Realistic_Greenhouse.Cache;
-using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 
 namespace Realistic_Greenhouse.Math;
 
 public class SunEnergyMath
 {
-    public required ICoreAPI Api { private get; set; }
-
     /// <summary>
     /// Constant SHGC = 0.8
     /// </summary>
@@ -24,21 +21,6 @@ public class SunEnergyMath
     /// Constant WallEmission = 1.7
     /// </summary>
     private const double WallEmission = 1.7;
-
-    /// <summary>
-    /// BlockPos for the calculate block
-    /// </summary>
-    public required BlockPos BlockPosition
-    {
-        get;
-        set
-        {
-            field = value;
-            X = value.X;
-            Y = value.Y;
-            Z = value.Z;
-        }
-    }
 
     /// <summary>
     /// Coordinate X, of BlockPosition
@@ -61,22 +43,14 @@ public class SunEnergyMath
     public required int LightLevel { private get; set; }
 
     /// <summary>
-    /// Room Temperature, set the temperature in Celsius, and automatically converted into Kelvin
-    /// </summary>
-    //public double RoomTemperature
-    //{
-    //    private get;
-    //    set => field = value + 273.15;
-    //}
-
-    /// <summary>
     /// Outside Temperature, set the temperature in Celsius, and automatically converted into Kelvin
     /// </summary>
     public double OutsideTemperature
     {
-        get;
+        private get;
         set => field = value + 273.15;
     }
+    public double OutsideTemperatureCelsius => OutsideTemperature - 273.15;
 
     private double SurfA => X * Y;
     private double SunEnergy => ((double)1000 / 32) * LightLevel * SurfA * Shgc;
@@ -103,21 +77,19 @@ public class SunEnergyMath
 
     public double Newton()
     {
-        Api.Logger.Debug($"FindRoot Value: LightLevel: {LightLevel}, OutsideTemperature: {OutsideTemperature}K");
         try
         {
             Root = RobustNewtonRaphson.FindRoot(Ft, Fdt, -50, 500, accuracy: 1e-5, maxIterations: 150) - 273.15;
         }
         catch (NonConvergenceException ex)
         {
-            Api.Logger.Error(ex.Message);
+            CacheVariable.Api?.Logger.Error(ex.Message);
         }
 
-        Api.Logger.Debug($"FindRoot Executed, Root: {Root}");
-        CacheVariable.MathTest = this;
-        if (Root != null)
-            return (double)Root;
+        CacheVariable.SunEnergyMath = this;
+        if (Root.HasValue)
+            return Root.Value;
 
-        return OutsideTemperature - 273.15;
+        return OutsideTemperatureCelsius;
     }
 }

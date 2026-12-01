@@ -8,10 +8,11 @@ using Vintagestory.GameContent;
 
 namespace Realistic_Greenhouse.GreenhousePatch;
 
-[HarmonyPatch(typeof(BlockEntityFastForwardGrowth), "Update")]
+[HarmonyPatch(typeof(BlockEntityFastForwardGrowth))]
 public static class GreenhouseTempPatch
 {
     [HarmonyTranspiler]
+    [HarmonyPatch("Update")]
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         var codes = new List<CodeInstruction>(instructions);

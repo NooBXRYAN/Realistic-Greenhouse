@@ -1,7 +1,5 @@
 ﻿using HarmonyLib;
 using Realistic_Greenhouse.Cache;
-using Realistic_Greenhouse.Math;
-using System;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -23,6 +21,7 @@ public partial class RealisticGreenhouseModSystem : ModSystem
         _harmony = new Harmony(Mod.Info.ModID);
         _harmony.PatchAll();
         api.Logger.Notification("--Realistic GreenHouse Mod Loaded--");
+
         CacheVariable.Api = api;
     }
 
