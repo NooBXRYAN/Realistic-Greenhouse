@@ -1,5 +1,6 @@
 ﻿using MathNet.Numerics;
 using MathNet.Numerics.RootFinding;
+using Realistic_Greenhouse.Cache;
 using Vintagestory.API.Common;
 using Vintagestory.API.MathTools;
 
@@ -73,7 +74,7 @@ public class SunEnergyMath
     /// </summary>
     public double OutsideTemperature
     {
-        private get;
+        get;
         set => field = value + 273.15;
     }
 
@@ -105,7 +106,7 @@ public class SunEnergyMath
         Api.Logger.Debug($"FindRoot Value: LightLevel: {LightLevel}, OutsideTemperature: {OutsideTemperature}K");
         try
         {
-            Root = RobustNewtonRaphson.FindRoot(Ft, Fdt, 150, 500, accuracy: 1e-5, maxIterations: 150);
+            Root = RobustNewtonRaphson.FindRoot(Ft, Fdt, -50, 500, accuracy: 1e-5, maxIterations: 150) - 273.15;
         }
         catch (NonConvergenceException ex)
         {
@@ -113,9 +114,9 @@ public class SunEnergyMath
         }
 
         Api.Logger.Debug($"FindRoot Executed, Root: {Root}");
-        RealisticGreenhouseModSystem._mathTest = this;
+        CacheVariable.MathTest = this;
         if (Root != null)
-            return (double)Root - 273.15;
+            return (double)Root;
 
         return OutsideTemperature - 273.15;
     }

@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using Realistic_Greenhouse.Cache;
 using Realistic_Greenhouse.Math;
 using System;
 using Vintagestory.API.Client;
@@ -11,8 +12,6 @@ namespace Realistic_Greenhouse;
 public partial class RealisticGreenhouseModSystem : ModSystem
 {
     private Harmony? _harmony;
-    public static SunEnergyMath? _mathTest;
-    public static string? RoomValues;
     
     // Called on server and client
     // Useful for registering block/entity classes on both sides
@@ -24,6 +23,7 @@ public partial class RealisticGreenhouseModSystem : ModSystem
         _harmony = new Harmony(Mod.Info.ModID);
         _harmony.PatchAll();
         api.Logger.Notification("--Realistic GreenHouse Mod Loaded--");
+        CacheVariable.Api = api;
     }
 
     public override void StartServerSide(ICoreServerAPI api)
