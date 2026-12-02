@@ -29,7 +29,8 @@ public static class FarmlandPatch
             return;
 
         double outsideTemperature = api.World.BlockAccessor.GetClimateAt(cropPos).Temperature;
-        int sunLight = api.World.BlockAccessor.GetLightLevel(cropPos, EnumLightLevelType.Sunbrightness);
+        //int sunLight = api.World.BlockAccessor.GetLightLevel(cropPos, EnumLightLevelType.Sunbrightness);
+        double sunLight = RoomSunlightGetter.AverageSunlight(api, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
         {
             LightLevel = sunLight,
@@ -71,8 +72,8 @@ public static class FarmlandPatch
     {
         if (CacheVariable.FarmlandTempStore.TryGet(__instance, out FarmlandTempData data))
         {
-            tree.SetFloat(nameof(FarmlandTempData.EquilibriumTemperature), data.EquilibriumTemperature);
-            tree.SetFloat(nameof(FarmlandTempData.OutsideTemperatureCelsius), data.OutsideTemperatureCelsius);
+            tree.SetFloat("EquilibriumTemperature", data.EquilibriumTemperature);
+            tree.SetFloat("OutsideTemperatureCelsius", data.OutsideTemperatureCelsius);
         }
     }
 
@@ -80,13 +81,21 @@ public static class FarmlandPatch
     [HarmonyPatch(nameof(BlockEntityFarmland.FromTreeAttributes))]
     public static void PostfixFromTreeAttributes(BlockEntityFarmland __instance, ITreeAttribute tree)
     {
-        float? eqTemp = tree.TryGetFloat(nameof(FarmlandTempData.EquilibriumTemperature));
-        float? outTemp = tree.TryGetFloat(nameof(FarmlandTempData.OutsideTemperatureCelsius));
-        if (eqTemp == null || outTemp == null)
+        float? eqTemp = tree.TryGetFloat("EquilibriumTemperature");
+        float? outTemp = tree.TryGetFloat("OutsideTemperatureCelsius");
+        int counter = 0;
+        if (eqTemp == null)
         {
-            CacheVariable.Api!.Logger.Error($"Unable to restore value");
-            return;
+            CacheVariable.Api!.Logger.Error($"Unable to restore value: eqTemp");
+            counter += 1;
         }
+        if (outTemp == null)
+        {
+            CacheVariable.Api!.Logger.Error($"Unable to restore value: outTemp");
+            counter += 1;
+        }
+        if (counter > 0)
+            return;
 
         CacheVariable.FarmlandTempStore.Set(__instance, new FarmlandTempData
         {

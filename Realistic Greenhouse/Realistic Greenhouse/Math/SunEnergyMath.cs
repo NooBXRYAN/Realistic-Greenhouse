@@ -40,7 +40,7 @@ public class SunEnergyMath
     /// <summary>
     /// Light level, I assume 15.7
     /// </summary>
-    public required int LightLevel { private get; set; }
+    public required double LightLevel { private get; set; }
 
     /// <summary>
     /// Outside Temperature, set the temperature in Celsius, and automatically converted into Kelvin
@@ -52,17 +52,17 @@ public class SunEnergyMath
     }
     public double OutsideTemperatureCelsius => OutsideTemperature - 273.15;
 
-    private double SurfA => X * Y;
+    private double SurfA => X * Z;
     private double SunEnergy => ((double)1000 / 32) * LightLevel * SurfA * Shgc;
 
-    private double WallXZ => WallEmission * X * Z * SBcon;
+    private double WallXY => WallEmission * X * Y * SBcon;
     private double WallYZ => WallEmission * Y * Z * SBcon;
-    private double IdkWhatIsThis => 0.9 * SBcon * SurfA + WallXZ + WallYZ;
+    private double IdkWhatIsThis => 0.9 * SBcon * SurfA + WallXY + WallYZ;
     
-    private double XY4_5 => 4.5 * X * Y;
-    private double XZ0_3 => 0.3 * X * Z;
+    private double XZ4_5 => 4.5 * X * Z;
+    private double XY0_3 => 0.3 * X * Y;
     private double YZ0_3 => 0.3 * Y * Z;
-    private double XYZPointDoubleCombine => XY4_5 + XZ0_3 + YZ0_3;
+    private double XYZPointDoubleCombine => XZ4_5 + XY0_3 + YZ0_3;
 
     public double? Root { get; private set; }
     
