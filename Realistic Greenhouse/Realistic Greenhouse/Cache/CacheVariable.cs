@@ -7,4 +7,5 @@ public class CacheVariable
 {
     public static ICoreAPI? Api;
     public static SunEnergyMath? SunEnergyMath;
+    public static FarmlandTempStore FarmlandTempStore { get; set; } = null!;
 }

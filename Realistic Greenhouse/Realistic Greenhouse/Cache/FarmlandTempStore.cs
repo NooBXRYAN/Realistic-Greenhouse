@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Collections.Generic;
+using Vintagestory.API.MathTools;
 using Vintagestory.GameContent;
 
 namespace Realistic_Greenhouse.Cache;
@@ -9,46 +10,41 @@ public sealed class FarmlandTempData
     public float OutsideTemperatureCelsius { get; set; }
 }
 
-public static class FarmlandTempStore
+public class FarmlandTempStore
 {
-    private static readonly ConditionalWeakTable<BlockEntityFarmland, FarmlandTempData> Data = new();
+    private readonly Dictionary<BlockPos, FarmlandTempData> Data = new();
 
-    public static void Set(BlockEntityFarmland farmland, FarmlandTempData data)
+    public void Set(BlockEntityFarmland farmland, FarmlandTempData data, bool markDirty = true)
     {
-        if (farmland == null)
-        {
-            CacheVariable.Api!.Logger.Error($"Original farmland data is null when setting into CachedData");
-            CacheVariable.Api!.Logger.Error($"Instance data: {farmland}");
+        //if its the same, just return without setting
+        if (TryGet(farmland, out FarmlandTempData dataFromCache) && dataFromCache == data)
             return;
-        }
-        CacheVariable.Api!.Logger.Debug($"Successfully Set farmland data X: {farmland.Pos.X} Z: {farmland.Pos.Z}");
-        Data.AddOrUpdate(farmland, data);
+
+        Data[farmland.Pos.Copy()] = data;
+        if (markDirty)
+            farmland.MarkDirty();
     }
 
-    public static bool TryGet(BlockEntityFarmland farmland, out FarmlandTempData data)
+    public bool TryGet(BlockEntityFarmland farmland, out FarmlandTempData data)
     {
         data = new();
         if (farmland == null)
-        {
-            CacheVariable.Api!.Logger.Error("Original farmland is null");
             return false;
-        }
 
-        if (Data.TryGetValue(farmland, out FarmlandTempData? value))
+        if (Data.TryGetValue(farmland.Pos, out FarmlandTempData? value))
         {
             data = value;
             return true;
         }
 
-        CacheVariable.Api!.Logger.Error($"Unable to find corresponding farmland data: X: {farmland.Pos.X} Z: {farmland.Pos.Z}");
         return false;
     }
 
-    public static void Remove(BlockEntityFarmland farmland)
+    public void Remove(BlockEntityFarmland farmland)
     {
         if (farmland == null)
             return;
 
-        Data.Remove(farmland);
+        Data.Remove(farmland.Pos);
     }
 }

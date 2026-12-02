@@ -13,17 +13,18 @@ public static class FarmlandTooltipPatch
     [HarmonyPatch(nameof(BlockEntityFarmland.GetBlockInfo))]
     public static void PostfixGetBlockInfo(BlockEntityFarmland __instance, StringBuilder dsc)
     {
-        if (!FarmlandTempStore.TryGet(__instance, out var data))
+        if (!CacheVariable.FarmlandTempStore.TryGet(__instance, out var data))
         {
-            dsc.Replace(Lang.Get("greenhousetempbonus"), "No value from greenhouse");
+            dsc.Replace(Lang.Get("greenhousetempbonus"), Lang.Get("realistic greenhouse:greenhousewaiting"));
             return;
         }
 
         string original = Lang.Get("greenhousetempbonus");
-        string modified = original.Replace("5", (data.EquilibriumTemperature - data.OutsideTemperatureCelsius).ToString());
+        string modified = original.Replace("5", System.Math.Round(data.EquilibriumTemperature - data.OutsideTemperatureCelsius, 2).ToString());
         string farmlandPosition = $"Farmland X: {__instance.Pos.X} Z: {__instance.Pos.Z}";
-        dsc.Append(farmlandPosition);
+        if (!dsc.ToString().Contains(farmlandPosition))
+            dsc.Append(farmlandPosition);
+
         dsc.Replace(original, modified);
-        __instance.MarkDirty();
     }
 }

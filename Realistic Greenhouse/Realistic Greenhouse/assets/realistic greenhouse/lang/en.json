@@ -1,4 +1,5 @@
-{
-  "game:tabname-examplemod": "Example Mod",
-  "item-lightwand": "Light Wand"
+﻿{
+  "game:tabname-examplemod": "Realistic Greenhouse Mod",
+  "item-lightwand": "Light Wand",
+  "greenhousewaiting": "Waiting for greenhouse temperature calculation"
 }

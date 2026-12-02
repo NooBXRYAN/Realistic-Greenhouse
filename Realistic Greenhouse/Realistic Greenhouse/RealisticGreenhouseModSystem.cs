@@ -16,22 +16,19 @@ public partial class RealisticGreenhouseModSystem : ModSystem
     public override void Start(ICoreAPI api)
     {
         Mod.Logger.Notification("Hello from template mod: " + api.Side);
-        api.RegisterItemClass($"{Mod.Info.ModID}.lightwand", typeof(Items.ItemLightWand));
+        //api.RegisterItemClass($"{Mod.Info.ModID}.lightwand", typeof(Items.ItemLightWand));
 
         _harmony = new Harmony(Mod.Info.ModID);
         _harmony.PatchAll();
         api.Logger.Notification("--Realistic GreenHouse Mod Loaded--");
 
         CacheVariable.Api = api;
+        CacheVariable.FarmlandTempStore = new();
     }
 
     public override void StartServerSide(ICoreServerAPI api)
     {
         Mod.Logger.Notification("Hello from template mod server side: " + Lang.Get("realistic greenhouse:hello"));
-        
-        //_mathTest = new SunEnergyMath();
-        //double result = _mathTest.Newton();
-        //Console.WriteLine($"Equilibrium Temperature: {result - 273.15}C");
 
         api.ChatCommands
             .Create("ghinfo")
