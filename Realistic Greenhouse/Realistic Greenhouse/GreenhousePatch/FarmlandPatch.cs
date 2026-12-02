@@ -28,9 +28,10 @@ public static class FarmlandPatch
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 
-        double outsideTemperature = api.World.BlockAccessor.GetClimateAt(cropPos).Temperature;
+        //double outsideTemperature = api.World.BlockAccessor.GetClimateAt(cropPos).Temperature;
         //int sunLight = api.World.BlockAccessor.GetLightLevel(cropPos, EnumLightLevelType.Sunbrightness);
-        double sunLight = RoomSunlightGetter.AverageSunlight(api, room, cropPos.Y);
+        double outsideTemperature = RoomAttributesGetter.AverageTemperature(api, room, cropPos.Y);
+        double sunLight = RoomAttributesGetter.AverageSunlight(api, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
         {
             LightLevel = sunLight,
@@ -43,7 +44,7 @@ public static class FarmlandPatch
         float equilibriumTemperature = (float)sunEnergyMath.Newton();
         // Replace outside temperature in ClimateCondition with your thermodynamic equilibrium temp
         conds.Temperature = equilibriumTemperature;
-
+        //CacheVariable.Api!.Logger.Notification($"[Realistic Greenhouse] Equilibrium Temperature: {equilibriumTemperature} C, Outside Temperature: {sunEnergyMath.OutsideTemperatureCelsius} C, Sunlight: {sunLight}, Room Size: X={sunEnergyMath.X}, Y={sunEnergyMath.Y}, Z={sunEnergyMath.Z}");
         //Store the corresponding crop +temperature
         CacheVariable.FarmlandTempStore.Set(__instance, new()
         {
