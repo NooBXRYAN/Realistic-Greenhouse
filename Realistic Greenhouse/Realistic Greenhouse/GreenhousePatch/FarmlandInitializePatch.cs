@@ -45,5 +45,6 @@ public static class FarmlandInitializePatch
             EquilibriumTemperature = (float)equilibriumTemperature,
             OutsideTemperatureCelsius = outTemp
         });
+        __instance.MarkDirty(true);
     }
 }
