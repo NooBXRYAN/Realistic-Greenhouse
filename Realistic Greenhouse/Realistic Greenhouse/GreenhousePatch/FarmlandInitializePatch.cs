@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.GameContent;
 using Vintagestory.API.MathTools;
@@ -29,10 +29,10 @@ public static class FarmlandInitializePatch
         if (CacheVariable.FarmlandTempStore.TryGet(__instance, out _))
             return;
 
-        float outTemp = api.World.BlockAccessor.GetClimateAt(cropPos).Temperature;
+        double outTemp = RoomAttributesGetter.AverageSunlight(api, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
         {
-            LightLevel = api.World.BlockAccessor.GetLightLevel(cropPos, EnumLightLevelType.Sunbrightness),
+            LightLevel = RoomAttributesGetter.AverageTemperature(api, room, cropPos.Y),
             OutsideTemperature = outTemp,
             X = room.Location.SizeX,
             Y = room.Location.SizeY,
@@ -43,8 +43,9 @@ public static class FarmlandInitializePatch
         CacheVariable.FarmlandTempStore.Set(__instance, new FarmlandTempData
         {
             EquilibriumTemperature = (float)equilibriumTemperature,
-            OutsideTemperatureCelsius = outTemp
+            OutsideTemperatureCelsius = (float)outTemp
         });
+
         __instance.MarkDirty(true);
     }
 }

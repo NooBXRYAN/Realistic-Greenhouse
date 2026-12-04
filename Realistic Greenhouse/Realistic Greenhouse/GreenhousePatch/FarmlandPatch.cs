@@ -1,7 +1,6 @@
 ﻿using HarmonyLib;
 using Realistic_Greenhouse.Cache;
 using Realistic_Greenhouse.Math;
-using System;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -28,8 +27,6 @@ public static class FarmlandPatch
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 
-        //double outsideTemperature = api.World.BlockAccessor.GetClimateAt(cropPos).Temperature;
-        //int sunLight = api.World.BlockAccessor.GetLightLevel(cropPos, EnumLightLevelType.Sunbrightness);
         double outsideTemperature = RoomAttributesGetter.AverageTemperature(api, room, cropPos.Y);
         double sunLight = RoomAttributesGetter.AverageSunlight(api, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
@@ -42,10 +39,7 @@ public static class FarmlandPatch
         };
 
         float equilibriumTemperature = (float)sunEnergyMath.Newton();
-        // Replace outside temperature in ClimateCondition with your thermodynamic equilibrium temp
         conds.Temperature = equilibriumTemperature;
-        //CacheVariable.Api!.Logger.Notification($"[Realistic Greenhouse] Equilibrium Temperature: {equilibriumTemperature} C, Outside Temperature: {sunEnergyMath.OutsideTemperatureCelsius} C, Sunlight: {sunLight}, Room Size: X={sunEnergyMath.X}, Y={sunEnergyMath.Y}, Z={sunEnergyMath.Z}");
-        //Store the corresponding crop +temperature
         CacheVariable.FarmlandTempStore.Set(__instance, new()
         {
             EquilibriumTemperature = equilibriumTemperature,
@@ -73,8 +67,8 @@ public static class FarmlandPatch
     {
         if (CacheVariable.FarmlandTempStore.TryGet(__instance, out FarmlandTempData data))
         {
-            tree.SetFloat("EquilibriumTemperature", data.EquilibriumTemperature);
-            tree.SetFloat("OutsideTemperatureCelsius", data.OutsideTemperatureCelsius);
+            tree.SetFloat("realistic greenhouse:EquilibriumTemperature", data.EquilibriumTemperature);
+            tree.SetFloat("realistic greenhouse:OutsideTemperatureCelsius", data.OutsideTemperatureCelsius);
         }
     }
 
@@ -82,17 +76,17 @@ public static class FarmlandPatch
     [HarmonyPatch(nameof(BlockEntityFarmland.FromTreeAttributes))]
     public static void PostfixFromTreeAttributes(BlockEntityFarmland __instance, ITreeAttribute tree)
     {
-        float? eqTemp = tree.TryGetFloat("EquilibriumTemperature");
-        float? outTemp = tree.TryGetFloat("OutsideTemperatureCelsius");
+        float? eqTemp = tree.TryGetFloat("realistic greenhouse:EquilibriumTemperature");
+        float? outTemp = tree.TryGetFloat("realistic greenhouse:OutsideTemperatureCelsius");
         int counter = 0;
         if (eqTemp == null)
         {
-            CacheVariable.Api!.Logger.Error($"Unable to restore value: eqTemp");
+            CacheVariable.Api!.Logger.Error($"Unable to restore value: eqTemp for block X: {__instance.Pos.X} Z: {__instance.Pos.Z}");
             counter += 1;
         }
         if (outTemp == null)
         {
-            CacheVariable.Api!.Logger.Error($"Unable to restore value: outTemp");
+            CacheVariable.Api!.Logger.Error($"Unable to restore value: outTemp for block X: {__instance.Pos.X} Z: {__instance.Pos.Z}");
             counter += 1;
         }
         if (counter > 0)
@@ -100,8 +94,8 @@ public static class FarmlandPatch
 
         CacheVariable.FarmlandTempStore.Set(__instance, new FarmlandTempData
         {
-            EquilibriumTemperature = eqTemp.Value,
-            OutsideTemperatureCelsius = outTemp.Value
+            EquilibriumTemperature = eqTemp!.Value,
+            OutsideTemperatureCelsius = outTemp!.Value
         });
     }
 }
