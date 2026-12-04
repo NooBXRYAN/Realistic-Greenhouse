@@ -12,26 +12,26 @@ public sealed class FarmlandTempData
 
 public class FarmlandTempStore
 {
-    private readonly Dictionary<BlockPos, FarmlandTempData> Data = new();
+    private readonly Dictionary<BlockPos, FarmlandTempData> _data = new();
 
     public void Set(BlockEntityFarmland farmland, FarmlandTempData data, bool markDirty = true)
     {
         //if its the same, just return without setting
-        if (TryGet(farmland, out FarmlandTempData dataFromCache) && dataFromCache == data)
+        if (TryGet(farmland, out var dataFromCache) && dataFromCache == data)
             return;
 
-        Data[farmland.Pos.Copy()] = data;
+        _data[farmland.Pos.Copy()] = data;
         if (markDirty)
             farmland.MarkDirty();
     }
 
-    public bool TryGet(BlockEntityFarmland farmland, out FarmlandTempData data)
+    public bool TryGet(BlockEntityFarmland? farmland, out FarmlandTempData data)
     {
         data = new();
         if (farmland == null)
             return false;
 
-        if (Data.TryGetValue(farmland.Pos, out FarmlandTempData? value))
+        if (_data.TryGetValue(farmland.Pos, out var value))
         {
             data = value;
             return true;
@@ -40,11 +40,11 @@ public class FarmlandTempStore
         return false;
     }
 
-    public void Remove(BlockEntityFarmland farmland)
+    public void Remove(BlockEntityFarmland? farmland)
     {
         if (farmland == null)
             return;
 
-        Data.Remove(farmland.Pos);
+        _data.Remove(farmland.Pos);
     }
 }
