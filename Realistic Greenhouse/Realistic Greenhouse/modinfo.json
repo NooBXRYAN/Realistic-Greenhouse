@@ -4,9 +4,10 @@
     "modid": "realisticgreenhouse",
     "name": "Realistic Greenhouse",
     "authors": [
-        "Unknown"
+      "K526",
+      "NooBXRYAN"
     ],
-    "description": "To be added",
+    "description": "Changes vanilla greenhouse behavior",
     "version": "1.0.0",
     "dependencies": {
         "game": "1.22.7"
