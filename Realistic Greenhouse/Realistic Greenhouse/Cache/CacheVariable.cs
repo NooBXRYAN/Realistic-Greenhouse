@@ -1,11 +1,12 @@
 ﻿using Realistic_Greenhouse.Math;
 using Vintagestory.API.Common;
+using Vintagestory.API.Server;
 
 namespace Realistic_Greenhouse.Cache;
 
-public class CacheVariable
+internal static class CacheVariable
 {
-    public static ICoreAPI? Api;
-    public static SunEnergyMath? SunEnergyMath;
-    public static FarmlandTempStore FarmlandTempStore { get; set; } = null!;
+    internal static ICoreAPI CoreApi { get; set; } = null!;
+    internal static ICoreServerAPI CoreServerApi { get; set; } = null!;
+    internal static SunEnergyMath? SunEnergyMath { get; set; }
 }

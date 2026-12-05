@@ -14,7 +14,7 @@ public partial class RealisticGreenhouseModSystem
         SunEnergyMath? sunEnergyMath = CacheVariable.SunEnergyMath;
 
         if (sunEnergyMath == null)
-            return TextCommandResult.Error("No any math calculations has been initialized.");
+            return TextCommandResult.Error("No any math calculations has been initialized. Place a farmland to trigger it");
 
         if (args.Caller.Player is not IServerPlayer player)
             return TextCommandResult.Error("Player required.");
@@ -24,7 +24,7 @@ public partial class RealisticGreenhouseModSystem
             message.Append("Root is null");
 
         message.Append($"Equilibrium Temperature from last calculation: {sunEnergyMath.Root} C");
-        message.Append($"Room values: X={sunEnergyMath.X}, Y={sunEnergyMath.Y}, Z={sunEnergyMath.Z}");
+        message.Append($"Room values: X={sunEnergyMath.Cuboidi.SizeX}, Y={sunEnergyMath.Cuboidi.SizeY}, Z={sunEnergyMath.Cuboidi.SizeZ}");
         player.SendMessage(
             GlobalConstants.GeneralChatGroup,
             message.ToString(),

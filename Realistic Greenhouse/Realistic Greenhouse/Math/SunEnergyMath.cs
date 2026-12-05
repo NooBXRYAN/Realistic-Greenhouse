@@ -5,7 +5,7 @@ using Vintagestory.API.MathTools;
 
 namespace Realistic_Greenhouse.Math;
 
-public class SunEnergyMath
+internal class SunEnergyMath
 {
     /// <summary>
     /// Constant SHGC = 0.8
@@ -22,23 +22,35 @@ public class SunEnergyMath
     /// </summary>
     private const double WallEmission = 1.7;
 
-    /// <summary>
-    /// Coordinate X, of BlockPosition
-    /// </summary>
-    public int X { get; set; }
+    public required Cuboidi Cuboidi
+    {
+        get;
+        set
+        {
+            field = value;
+            X = value.SizeX;
+            Y = value.SizeY;
+            Z = value.SizeZ;
+        }
+    }
 
     /// <summary>
-    /// Coordinate Y, of BlockPosition
+    /// Coordinate X, of Cuboidi
     /// </summary>
-    public int Y { get; set; }
+    private int X { get; set; }
 
     /// <summary>
-    /// Coordinate Z, of BlockPosition
+    /// Coordinate Y, of Cuboidi
     /// </summary>
-    public int Z { get; set; }
+    private int Y { get; set; }
 
     /// <summary>
-    /// Light level, I assume 15.7
+    /// Coordinate Z, of Cuboidi
+    /// </summary>
+    private int Z { get; set; }
+
+    /// <summary>
+    /// Light level, required when calculate
     /// </summary>
     public required double LightLevel { private get; set; }
 
@@ -83,13 +95,10 @@ public class SunEnergyMath
         }
         catch (NonConvergenceException ex)
         {
-            CacheVariable.Api?.Logger.Error(ex.Message);
+            CacheVariable.CoreApi.Logger.Error(ex.Message);
         }
 
         CacheVariable.SunEnergyMath = this;
-        if (Root.HasValue)
-            return Root.Value;
-
-        return OutsideTemperatureCelsius;
+        return Root.HasValue ? Root.Value : OutsideTemperatureCelsius;
     }
 }

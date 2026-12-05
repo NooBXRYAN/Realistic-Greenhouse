@@ -1,8 +1,7 @@
 ﻿using HarmonyLib;
 using Realistic_Greenhouse.Cache;
-using Vintagestory.API.Client;
+using Realistic_Greenhouse.WorldSaving;
 using Vintagestory.API.Common;
-using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 
 namespace Realistic_Greenhouse;
@@ -15,31 +14,26 @@ public partial class RealisticGreenhouseModSystem : ModSystem
     // Useful for registering block/entity classes on both sides
     public override void Start(ICoreAPI api)
     {
-        Mod.Logger.Notification("Hello from template mod: " + api.Side);
-        //api.RegisterItemClass($"{Mod.Info.ModID}.lightwand", typeof(Items.ItemLightWand));
+        CacheVariable.CoreApi = api;
 
         _harmony = new Harmony(Mod.Info.ModID);
         _harmony.PatchAll();
-        api.Logger.Notification("--Realistic GreenHouse Mod Loaded--");
-
-        CacheVariable.Api = api;
-        CacheVariable.FarmlandTempStore = new();
+        
+        Mod.Logger.Notification("--Realistic GreenHouse Mod Loaded--");
     }
 
     public override void StartServerSide(ICoreServerAPI api)
     {
-        Mod.Logger.Notification("Hello from template mod server side: " + Lang.Get("realistic greenhouse:hello"));
+        CacheVariable.CoreServerApi = api;
 
+        api.Event.SaveGameLoaded += GreenhouseWorldSaving.OnWorldLoading;
+        api.Event.GameWorldSave += GreenhouseWorldSaving.OnWorldSaving;
+        
         api.ChatCommands
             .Create("ghinfo")
             .WithDescription("Prints greenhouse thermal/light test info to chat")
             .RequiresPrivilege(Privilege.chat)
             .HandleWith(OnGreenhouseInfoCommand);
-    }
-
-    public override void StartClientSide(ICoreClientAPI api)
-    {
-        Mod.Logger.Notification("Hello from template mod client side: " + Lang.Get("realistic greenhouse:hello"));
     }
 
     public override void Dispose()

@@ -27,20 +27,18 @@ public static class FarmlandPatch
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 
-        double outsideTemperature = RoomAttributesGetter.AverageTemperature(api, room, cropPos.Y);
-        double sunLight = RoomAttributesGetter.AverageSunlight(api, room, cropPos.Y);
+        double outsideTemperature = RoomAttributesGetter.AverageTemperature(api.World.BlockAccessor, room, cropPos.Y);
+        double sunLight = RoomAttributesGetter.AverageSunlight(api.World.BlockAccessor, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
         {
             LightLevel = sunLight,
             OutsideTemperature = outsideTemperature,
-            X = room.Location.SizeX,
-            Y = room.Location.SizeY,
-            Z = room.Location.SizeZ
+            Cuboidi = room.Location
         };
 
         float equilibriumTemperature = (float)sunEnergyMath.Newton();
         conds.Temperature = equilibriumTemperature;
-        CacheVariable.FarmlandTempStore.Set(__instance, new()
+        FarmlandTempStore.Set(__instance, new()
         {
             EquilibriumTemperature = equilibriumTemperature,
             OutsideTemperatureCelsius = (float)sunEnergyMath.OutsideTemperatureCelsius
@@ -51,48 +49,39 @@ public static class FarmlandPatch
     [HarmonyPatch(nameof(BlockEntityFarmland.OnBlockRemoved))]
     public static void PrefixOnBlockRemoved(BlockEntityFarmland __instance)
     {
-        CacheVariable.FarmlandTempStore.Remove(__instance);
+        FarmlandTempStore.Remove(__instance);
     }
 
     [HarmonyPrefix]
     [HarmonyPatch(nameof(BlockEntityFarmland.OnBlockUnloaded))]
     public static void PrefixOnBlockUnloaded(BlockEntityFarmland __instance)
     {
-        CacheVariable.FarmlandTempStore.Remove(__instance);
+        FarmlandTempStore.Remove(__instance);
     }
 
+    // For Client Tooltip syncing
     [HarmonyPostfix]
     [HarmonyPatch(nameof(BlockEntityFarmland.ToTreeAttributes))]
     public static void PostfixToTreeAttributes(BlockEntityFarmland __instance, ITreeAttribute tree)
     {
-        if (CacheVariable.FarmlandTempStore.TryGet(__instance, out FarmlandTempData data))
+        if (FarmlandTempStore.TryGet(__instance, out FarmlandTempData data))
         {
             tree.SetFloat("realistic greenhouse:EquilibriumTemperature", data.EquilibriumTemperature);
             tree.SetFloat("realistic greenhouse:OutsideTemperatureCelsius", data.OutsideTemperatureCelsius);
         }
     }
 
+    // For Client Tooltip syncing
     [HarmonyPostfix]
     [HarmonyPatch(nameof(BlockEntityFarmland.FromTreeAttributes))]
     public static void PostfixFromTreeAttributes(BlockEntityFarmland __instance, ITreeAttribute tree)
     {
         float? eqTemp = tree.TryGetFloat("realistic greenhouse:EquilibriumTemperature");
         float? outTemp = tree.TryGetFloat("realistic greenhouse:OutsideTemperatureCelsius");
-        int counter = 0;
-        if (eqTemp == null)
-        {
-            CacheVariable.Api!.Logger.Error($"Unable to restore value: eqTemp for block X: {__instance.Pos.X} Z: {__instance.Pos.Z}");
-            counter += 1;
-        }
-        if (outTemp == null)
-        {
-            CacheVariable.Api!.Logger.Error($"Unable to restore value: outTemp for block X: {__instance.Pos.X} Z: {__instance.Pos.Z}");
-            counter += 1;
-        }
-        if (counter > 0)
+        if (eqTemp == null || outTemp == null)
             return;
 
-        CacheVariable.FarmlandTempStore.Set(__instance, new FarmlandTempData
+        FarmlandTempStore.Set(__instance, new FarmlandTempData
         {
             EquilibriumTemperature = eqTemp!.Value,
             OutsideTemperatureCelsius = outTemp!.Value

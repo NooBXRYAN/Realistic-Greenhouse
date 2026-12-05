@@ -6,7 +6,7 @@ namespace Realistic_Greenhouse.GreenhousePatch;
 
 public static class RoomAttributesGetter
 {
-    public static double AverageSunlight(ICoreAPI api, Room room, int dimension, int step = 1)
+    public static double AverageSunlight(IBlockAccessor blockAccessor, Room room, int dimension, int step = 1)
     {
         double sumLight = 0.0;
         int sampleCount = 0;
@@ -19,7 +19,6 @@ public static class RoomAttributesGetter
         int y = room.Location.Y2;
 
         BlockPos cursor = new(dimension);
-        IBlockAccessor blockAccessor = api.World.BlockAccessor;
         for (int x = x1; x <= x2; x += step)
         {
             for (int z = z1; z <= z2; z += step)
@@ -39,7 +38,7 @@ public static class RoomAttributesGetter
         return sumLight / sampleCount;
     }
 
-    public static double AverageTemperature(ICoreAPI api, Room room,int dimension, int step = 1)
+    public static double AverageTemperature(IBlockAccessor blockAccessor, Room room,int dimension, int step = 1)
     {
         double sumTemperature = 0.0;
         int sampleCount = 0;
@@ -52,7 +51,6 @@ public static class RoomAttributesGetter
         int y = room.Location.Y2;
 
         BlockPos cursor = new(dimension);
-        IBlockAccessor blockAccessor = api.World.BlockAccessor;
         for (int x = x1; x <= x2; x += step)
         {
             for (int z = z1; z <= z2; z += step)

@@ -13,7 +13,7 @@ public static class FarmlandTooltipPatch
     [HarmonyPatch(nameof(BlockEntityFarmland.GetBlockInfo))]
     public static void PostfixGetBlockInfo(BlockEntityFarmland __instance, StringBuilder dsc)
     {
-        if (!CacheVariable.FarmlandTempStore.TryGet(__instance, out var data))
+        if (!FarmlandTempStore.TryGet(__instance, out var data))
         {
             dsc.Replace(Lang.Get("greenhousetempbonus"), Lang.Get("realistic greenhouse:greenhousewaiting"));
             return;

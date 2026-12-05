@@ -14,11 +14,12 @@ public static class FarmlandInitializePatch
     [HarmonyPatch(nameof(BlockEntityFarmland.Initialize))]
     public static void PostfixInitialize(BlockEntityFarmland __instance)
     {
-        if (__instance == null || __instance.Api == null || __instance.Api.Side != EnumAppSide.Server)
-            return;
-        
         ICoreAPI api = __instance.Api;
-        if (CacheVariable.FarmlandTempStore.TryGet(__instance, out _))
+        if (__instance == null || api == null || api.Side != EnumAppSide.Server)
+            return;
+
+        // If value exists, no need calculate temperature
+        if (FarmlandTempStore.TryGet(__instance, out _))
             return;
 
         BlockPos cropPos = Traverse.Create(__instance).Field("upPos").GetValue<BlockPos>() ?? __instance.Pos.UpCopy();
@@ -26,23 +27,17 @@ public static class FarmlandInitializePatch
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 
-        if (CacheVariable.FarmlandTempStore.TryGet(__instance, out _))
-            return;
-
-        double outTemp = RoomAttributesGetter.AverageSunlight(api, room, cropPos.Y);
+        double outTemp = RoomAttributesGetter.AverageSunlight(api.World.BlockAccessor, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
         {
-            LightLevel = RoomAttributesGetter.AverageTemperature(api, room, cropPos.Y),
+            LightLevel = RoomAttributesGetter.AverageTemperature(api.World.BlockAccessor, room, cropPos.Y),
             OutsideTemperature = outTemp,
-            X = room.Location.SizeX,
-            Y = room.Location.SizeY,
-            Z = room.Location.SizeZ
+            Cuboidi = room.Location
         };
-        
-        double equilibriumTemperature = sunEnergyMath.Newton();
-        CacheVariable.FarmlandTempStore.Set(__instance, new FarmlandTempData
+
+        FarmlandTempStore.Set(__instance, new FarmlandTempData
         {
-            EquilibriumTemperature = (float)equilibriumTemperature,
+            EquilibriumTemperature = (float)sunEnergyMath.Newton(),
             OutsideTemperatureCelsius = (float)outTemp
         });
 
