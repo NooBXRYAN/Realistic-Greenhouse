@@ -50,6 +50,10 @@
       <HintPath>$(VINTAGE_STORY)/Lib/Microsoft.Data.Sqlite.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="VS_ImmersiveBodyTemperature">
+      <HintPath>C:\Users\user\Desktop\mod stuff\VS mods\body temp\VS_ImmersiveBodyTemperature.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
   </ItemGroup>
 
 <ItemGroup>

@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using Realistic_Greenhouse.Cache;
+using Realistic_Greenhouse.GreenhousePatch;
 using Realistic_Greenhouse.WorldSaving;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
@@ -24,6 +25,8 @@ public partial class RealisticGreenhouseModSystem : ModSystem
 
     public override void StartServerSide(ICoreServerAPI api)
     {
+        base.StartServerSide(api);
+        IBMCompat.TryApply(api);
         CacheVariable.CoreServerApi = api;
 
         api.Event.SaveGameLoaded += GreenhouseWorldSaving.OnWorldLoading;
@@ -39,6 +42,7 @@ public partial class RealisticGreenhouseModSystem : ModSystem
     public override void Dispose()
     {
         _harmony?.UnpatchAll(Mod.Info.ModID);
+        IBMCompat.Unapply();
         base.Dispose();
     }
 }
