@@ -23,7 +23,7 @@ public static class FarmlandInitializePatch
             return;
 
         BlockPos cropPos = Traverse.Create(__instance).Field("upPos").GetValue<BlockPos>() ?? __instance.Pos.UpCopy();
-        Room? room = api.ModLoader.GetModSystem<RoomRegistry>()?.GetRoomForPosition(cropPos);
+        Room room = api.ModLoader.GetModSystem<RoomRegistry>().GetRoomForPosition(cropPos);
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 

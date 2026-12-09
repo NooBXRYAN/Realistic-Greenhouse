@@ -21,17 +21,14 @@ public static class FarmlandPatch
         ICoreAPI api = __instance.Api;
         BlockPos cropPos = Traverse.Create(__instance).Field("upPos").GetValue<BlockPos>() ?? __instance.Pos.UpCopy();
 
-        var roomRegistry = api.ModLoader.GetModSystem<RoomRegistry>();
-        Room room = roomRegistry?.GetRoomForPosition(cropPos)!;
-
+        Room room = api.ModLoader.GetModSystem<RoomRegistry>().GetRoomForPosition(cropPos);
         if (room == null || room.ExitCount > 0 || room.SkylightCount <= room.NonSkylightCount)
             return;
 
         double outsideTemperature = RoomAttributesGetter.AverageTemperature(api.World.BlockAccessor, room, cropPos.Y);
-        double sunLight = RoomAttributesGetter.AverageSunlight(api.World.BlockAccessor, room, cropPos.Y);
         SunEnergyMath sunEnergyMath = new()
         {
-            LightLevel = sunLight,
+            LightLevel = RoomAttributesGetter.AverageSunlight(api.World.BlockAccessor, room, cropPos.Y),
             OutsideTemperature = outsideTemperature,
             Cuboidi = room.Location
         };
